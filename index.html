@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Epic Clicker Game (Full Version)</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1f1c2c);
+      background-size: 400% 400%;
+      animation: gradientShift 12s ease infinite;
+      color: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 1rem 0;
+      text-shadow: 0px 0px 10px #00eaff;
+    }
+    #score {
+      font-size: 3rem;
+      margin: 1rem 0;
+      font-weight: bold;
+      text-shadow: 0px 0px 15px #ff00ff;
+    }
+    #clickButton {
+      background: linear-gradient(135deg, #00eaff, #ff00ff);
+      color: #fff;
+      border: none;
+      font-size: 2rem;
+      padding: 20px 40px;
+      margin: 20px 0;
+      cursor: pointer;
+      border-radius: 20px;
+      box-shadow: 0px 0px 25px rgba(0, 234, 255, 0.7);
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+    #clickButton:hover {
+      transform: scale(1.1);
+      box-shadow: 0px 0px 40px rgba(255, 0, 255, 0.9);
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 15px #00eaff; }
+      50% { box-shadow: 0 0 35px #ff00ff; }
+      100% { box-shadow: 0 0 15px #00eaff; }
+    }
+    #upgrades {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 30px;
+      width: 90%;
+      max-width: 1600px;
+    }
+    .upgrade-section {
+      flex: 1 1 500px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0px 0px 30px rgba(0, 234, 255, 0.2);
+      backdrop-filter: blur(6px);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .upgrade-section h2 {
+      margin-top: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 10px;
+      text-shadow: 0px 0px 8px #00eaff;
+    }
+    .upgrade {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #1f1c2c, #302b63);
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 12px;
+      transition: 0.3s;
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.6);
+    }
+    .upgrade:hover {
+      transform: scale(1.03);
+      box-shadow: 0px 0px 25px rgba(255, 0, 255, 0.6);
+    }
+    .upgrade img {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      border-radius: 8px;
+      box-shadow: 0px 0px 10px rgba(255,255,255,0.4);
+    }
+    .upgrade-info { flex: 1; text-align: left; }
+    .upgrade-info h3 { margin: 0; font-size: 1.1rem; }
+    .upgrade-info p { margin: 3px 0; font-size: 0.9rem; color: #ddd; }
+    .upgrade button {
+      background: linear-gradient(135deg, #00eaff, #ff00ff);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .upgrade button:hover {
+      transform: scale(1.1);
+      box-shadow: 0px 0px 15px rgba(0,234,255,0.8);
+    }
+    /* Auth Overlay */
+    #authOverlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .auth-box {
+      background: linear-gradient(135deg, #1f1c2c, #302b63);
+      padding: 30px;
+      border-radius: 16px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0px 0px 25px rgba(0,234,255,0.5);
+    }
+    .auth-box input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: none;
+    }
+    .auth-box button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #00eaff, #ff00ff);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    /* Topbar + Leaderboard */
+    #topbar {
+      display:flex;
+      justify-content:flex-start;
+      align-items:center;
+      gap:15px;
+      width:100%;
+      max-width:1600px;
+      padding:10px;
+    }
+    #leaderboardBtn {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #leaderboardModal {
+      display:none;
+      position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.8);
+      z-index:9999;
+      justify-content:center;
+      align-items:center;
+    }
+    .modal-box {
+      background: linear-gradient(135deg,#1f1c2c,#302b63);
+      padding:25px;
+      border-radius:16px;
+      width:400px;
+      max-height:70vh;
+      overflow-y:auto;
+      text-align:left;
+      box-shadow:0 0 30px rgba(0,234,255,0.4);
+    }
+    .modal-box h2 { text-align:center; margin-top:0; }
+    .modal-box ul { list-style:none;padding:0;margin:0; }
+    .modal-box li { margin:8px 0; }
+    .modal-box button {
+      display:block; margin:15px auto 0; padding:8px 16px;
+      border:none; border-radius:8px;
+      background: linear-gradient(135deg,#00eaff,#ff00ff);
+      color:#fff; font-weight:bold; cursor:pointer;
+    }
+    #warningBox {
+      display:none;
+      position:fixed;bottom:20px;left:50%;
+      transform:translateX(-50%);
+      background:#ff4444;
+      color:#fff;
+      padding:10px 20px;
+      border-radius:8px;
+      font-weight:bold;
+      z-index:10000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <div id="topbar">
+    <button id="leaderboardBtn" onclick="openLeaderboard()">Leaderboard</button>
+    <div id="userLabel">Not logged in</div>
+    <button id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Leaderboard modal -->
+  <div id="leaderboardModal">
+    <div class="modal-box">
+      <h2>Top 10 Players</h2>
+      <ul id="leaderboardList"></ul>
+      <button onclick="closeLeaderboard()">Close</button>
+    </div>
+  </div>
+
+  <div id="warningBox">⚠️ Auto-clicking detected! Please slow down.</div>
+
+  <!-- Auth overlay -->
+  <div id="authOverlay">
+    <div class="auth-box">
+      <h2 id="formTitle">Login</h2>
+      <input id="username" type="text" placeholder="Username" autocomplete="username" />
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+      <button id="authBtn" onclick="authAction()">Login</button>
+      <div class="small" id="authToggleLine">
+        Don't have an account? <a href="#" onclick="toggleForm();return false;">Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="game" style="display:none; width:100%; max-width:1600px; box-sizing:border-box;">
+    <h1>Epic Clicker</h1>
+    <div id="score">0</div>
+    <button id="clickButton" onclick="increaseScore()">Click Me!</button>
+
+    <div id="upgrades">
+      <div class="upgrade-section">
+        <h2>Click Upgrades</h2>
+        <div id="clickUpgrades"></div>
+      </div>
+      <div class="upgrade-section">
+        <h2>Auto Clickers</h2>
+        <div id="autoUpgrades"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTS_KEY = "accounts_v1";
+    let currentUser = null;
+    let score = 0;
+    let pointsPerClick = 1;
+    let cps = 0;
+    let totalClicks = 0;
+
+    /* === Click Upgrades (26 total) === */
+    const clickUpgrades = [
+      { id:1, name:"Wood Clicker", amount:1, cost:10, icon:"https://cdn-icons-png.flaticon.com/512/616/616408.png" },
+      { id:2, name:"Copper Clicker", amount:5, cost:100, icon:"https://cdn-icons-png.flaticon.com/512/616/616490.png" },
+      { id:3, name:"Iron Clicker", amount:20, cost:1000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:4, name:"Gold Clicker", amount:200, cost:20000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:5, name:"Diamond Clicker", amount:2000, cost:1000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:6, name:"Quantum Clicker", amount:10000, cost:50000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616408.png" },
+      { id:7, name:"Emerald Clicker", amount:25000, cost:200000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:8, name:"Ruby Clicker", amount:50000, cost:500000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:9, name:"Sapphire Clicker", amount:100000, cost:1000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:10, name:"Obsidian Clicker", amount:250000, cost:5000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616408.png" },
+      { id:11, name:"Plasma Clicker", amount:500000, cost:20000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:12, name:"Neon Clicker", amount:1000000, cost:50000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616490.png" },
+      { id:13, name:"AI Clicker", amount:2500000, cost:100000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616519.png" },
+      { id:14, name:"Cyborg Clicker", amount:5000000, cost:500000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:15, name:"Nanobot Clicker", amount:10000000, cost:1000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:16, name:"Planet Clicker", amount:25000000, cost:2500000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:17, name:"Star Clicker", amount:50000000, cost:5000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616489.png" },
+      { id:18, name:"Galaxy Clicker", amount:100000000, cost:10000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:19, name:"Nebula Clicker", amount:250000000, cost:25000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:20, name:"Wormhole Clicker", amount:500000000, cost:50000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:21, name:"Black Hole Clicker", amount:1000000000, cost:100000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616408.png" },
+      { id:22, name:"Multiverse Clicker", amount:2500000000, cost:250000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:23, name:"Time Clicker", amount:5000000000, cost:500000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:24, name:"Reality Clicker", amount:10000000000, cost:1000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616489.png" },
+      { id:25, name:"Infinity Clicker", amount:50000000000, cost:5000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:26, name:"God Clicker", amount:100000000000, cost:10000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" }
+    ];
+
+    /* === Auto Upgrades (25 total) === */
+    const autoUpgrades = [
+      { id:101, name:"Grandma", cps:1, cost:500, icon:"https://cdn-icons-png.flaticon.com/512/616/616408.png" },
+      { id:102, name:"Factory", cps:20, cost:25000, icon:"https://cdn-icons-png.flaticon.com/512/616/616489.png" },
+      { id:103, name:"Laboratory", cps:500, cost:1000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616519.png" },
+      { id:104, name:"Space Station", cps:10000, cost:50000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:105, name:"Nuclear Plant", cps:10000000, cost:1000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:106, name:"Robot Arm", cps:50000000, cost:5000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616519.png" },
+      { id:107, name:"Quantum Computer", cps:250000000, cost:25000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616490.png" },
+      { id:108, name:"AI Factory", cps:1000000000, cost:100000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616519.png" },
+      { id:109, name:"Fusion Reactor", cps:5000000000, cost:500000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:110, name:"Star Forge", cps:25000000000, cost:2500000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616489.png" },
+      { id:111, name:"Planet Builder", cps:100000000000, cost:10000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:112, name:"Galaxy Maker", cps:500000000000, cost:50000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:113, name:"Nebula Machine", cps:2500000000000, cost:250000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:114, name:"Black Hole Generator", cps:10000000000000, cost:1000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:115, name:"Time Engine", cps:50000000000000, cost:5000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616514.png" },
+      { id:116, name:"Multiverse Machine", cps:250000000000000, cost:25000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:117, name:"Infinity Machine", cps:1000000000000000, cost:100000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:118, name:"God Forge", cps:5000000000000000, cost:500000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:119, name:"Universe Maker", cps:25000000000000000, cost:2500000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616489.png" },
+      { id:120, name:"Creation Engine", cps:100000000000000000, cost:10000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:121, name:"Eternity Forge", cps:500000000000000000, cost:50000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" },
+      { id:122, name:"Reality Builder", cps:2500000000000000000, cost:250000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616520.png" },
+      { id:123, name:"Cosmos Engine", cps:10000000000000000000, cost:1000000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616504.png" },
+      { id:124, name:"Omniverse Machine", cps:50000000000000000000, cost:5000000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616516.png" },
+      { id:125, name:"Creator’s Hand", cps:250000000000000000000, cost:250000000000000000000000, icon:"https://cdn-icons-png.flaticon.com/512/616/616493.png" }
+    ];
+
+    function deepCopyDefs() {
+      clickUpgrades.forEach(u => {u.cost= u.cost; u.owned=0;});
+      autoUpgrades.forEach(u => {u.cost= u.cost; u.owned=0;});
+    }
+
+    /* === Game Core === */
+    function updateDisplay() {
+      document.getElementById("score").textContent = score.toLocaleString();
+    }
+    function renderUpgrades() {
+      const cDiv=document.getElementById("clickUpgrades");
+      const aDiv=document.getElementById("autoUpgrades");
+      cDiv.innerHTML="";aDiv.innerHTML="";
+      clickUpgrades.forEach(u=>{
+        const div=document.createElement("div");
+        div.className="upgrade";
+        div.innerHTML=`<img src="${u.icon}"><div class="upgrade-info"><h3>${u.name}</h3><p>+${u.amount} per click</p><p>Cost: ${u.cost.toLocaleString()}</p><p>Owned: ${u.owned||0}</p></div><button onclick="buyClickUpgrade(${u.id})">Buy</button>`;
+        cDiv.appendChild(div);
+      });
+      autoUpgrades.forEach(u=>{
+        const div=document.createElement("div");
+        div.className="upgrade";
+        div.innerHTML=`<img src="${u.icon}"><div class="upgrade-info"><h3>${u.name}</h3><p>+${u.cps} cps</p><p>Cost: ${u.cost.toLocaleString()}</p><p>Owned: ${u.owned||0}</p></div><button onclick="buyAutoUpgrade(${u.id})">Buy</button>`;
+        aDiv.appendChild(div);
+      });
+    }
+    function buyClickUpgrade(id){
+      const u=clickUpgrades.find(x=>x.id===id);
+      if(score>=u.cost){
+        score-=u.cost;
+        pointsPerClick+=u.amount;
+        u.owned=(u.owned||0)+1;
+        u.cost=Math.round(u.cost*1.5);
+        updateDisplay();renderUpgrades();saveGame();
+      }
+    }
+    function buyAutoUpgrade(id){
+      const u=autoUpgrades.find(x=>x.id===id);
+      if(score>=u.cost){
+        score-=u.cost;
+        cps+=u.cps;
+        u.owned=(u.owned||0)+1;
+        u.cost=Math.round(u.cost*1.5);
+        updateDisplay();renderUpgrades();saveGame();
+      }
+    }
+
+    let clicksThisSecond=0;
+    let clickCooldown=false;
+    function increaseScore(){
+      if(clickCooldown)return;
+      score+=pointsPerClick;
+      totalClicks++;
+      clicksThisSecond++;
+      updateDisplay();
+    }
+    setInterval(()=>{
+      if(clicksThisSecond>20){
+        clickCooldown=true;
+        document.getElementById("warningBox").style.display="block";
+        setTimeout(()=>{
+          clickCooldown=false;
+          document.getElementById("warningBox").style.display="none";
+        },10000);
+      }
+      clicksThisSecond=0;
+    },1000);
+
+    setInterval(()=>{score+=cps;updateDisplay();saveGame();},1000);
+
+    /* === Save/Load === */
+    function saveGame(){
+      if(!currentUser)return;
+      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"{}");
+      const save={
+        score,pointsPerClick,cps,totalClicks,
+        clickUpgrades:clickUpgrades.map(u=>({id:u.id,cost:u.cost,owned:u.owned||0})),
+        autoUpgrades:autoUpgrades.map(u=>({id:u.id,cost:u.cost,owned:u.owned||0}))
+      };
+      accounts[currentUser].save=save;
+      localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
+    }
+    function loadGame(){
+      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"{}");
+      const entry=accounts[currentUser];
+      deepCopyDefs();
+      score=0;pointsPerClick=1;cps=0;totalClicks=0;
+      if(entry && entry.save){
+        const sv=entry.save;
+        score=sv.score||0;
+        pointsPerClick=sv.pointsPerClick||1;
+        cps=sv.cps||0;
+        totalClicks=sv.totalClicks||0;
+        sv.clickUpgrades?.forEach(su=>{
+          const t=clickUpgrades.find(u=>u.id===su.id);
+          if(t){t.cost=su.cost;t.owned=su.owned;}
+        });
+        sv.autoUpgrades?.forEach(su=>{
+          const t=autoUpgrades.find(u=>u.id===su.id);
+          if(t){t.cost=su.cost;t.owned=su.owned;}
+        });
+      }
+      renderUpgrades();updateDisplay();
+    }
+
+    /* === Auth === */
+    let loginMode=true;
+    function toggleForm(){
+      loginMode=!loginMode;
+      document.getElementById("formTitle").textContent=loginMode?"Login":"Sign Up";
+      document.getElementById("authBtn").textContent=loginMode?"Login":"Sign Up";
+      document.getElementById("authToggleLine").innerHTML=loginMode?
+        `Don't have an account? <a href="#" onclick="toggleForm();return false;">Sign up</a>`:
+        `Already have an account? <a href="#" onclick="toggleForm();return false;">Login</a>`;
+    }
+    function authAction(){
+      const user=document.getElementById("username").value.trim();
+      const pass=document.getElementById("password").value.trim();
+      if(!user||!pass)return alert("Enter username and password!");
+      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"{}");
+      if(loginMode){
+        if(!accounts[user])return alert("No such user!");
+        if(accounts[user].password!==pass)return alert("Wrong password!");
+        currentUser=user;
+      } else {
+        if(accounts[user])return alert("User exists!");
+        accounts[user]={password:pass,save:null};
+        localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
+        currentUser=user;
+      }
+      document.getElementById("authOverlay").style.display="none";
+      document.getElementById("game").style.display="block";
+      document.getElementById("userLabel").textContent="Player: "+currentUser;
+      document.getElementById("logoutBtn").style.display="inline-block";
+      loadGame();
+    }
+    function logout(){
+      saveGame();
+      currentUser=null;
+      document.getElementById("authOverlay").style.display="flex";
+      document.getElementById("game").style.display="none";
+      document.getElementById("userLabel").textContent="Not logged in";
+      document.getElementById("logoutBtn").style.display="none";
+    }
+
+    /* === Leaderboard === */
+    function openLeaderboard(){
+      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"{}");
+      const data=[];
+      for(const user in accounts){
+        const s=accounts[user].save;
+        if(s){ data.push({user,score:s.score||0,clicks:s.totalClicks||0}); }
+      }
+      data.sort((a,b)=>b.score-a.score);
+      const list=document.getElementById("leaderboardList");
+      list.innerHTML="";
+      data.slice(0,10).forEach((e,i)=>{
+        list.innerHTML+=`<li><b>#${i+1}</b> ${e.user} — ${e.score.toLocaleString()} pts — ${e.clicks.toLocaleString()} clicks</li>`;
+      });
+      document.getElementById("leaderboardModal").style.display="flex";
+    }
+    function closeLeaderboard(){
+      document.getElementById("leaderboardModal").style.display="none";
+    }
+  </script>
+</body>
+</html>
